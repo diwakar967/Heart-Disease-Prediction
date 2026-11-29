@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f2f6fc;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b70;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #174bb5;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+            margin-top: 22px;
+            padding: 18px;
+            border-radius: 8px;
+            background: #e8f0ff;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .note {
+            color: #777;
+            font-size: 12px;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 550px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>❤️ Heart Disease Prediction</h2>
+
+    <p class="subtitle">
+        Enter Patient Health Information
+    </p>
+
+    <form id="predictionForm">
+
+        <div class="form-grid">
+
+            <div>
+                <label>Age (Years)</label>
+                <input type="number" id="age" min="1" max="120" required>
+            </div>
+
+            <div>
+                <label>Gender</label>
+                <select id="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="1">Female (1)</option>
+                    <option value="2">Male (2)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Height (cm)</label>
+                <input type="number" id="height" min="120" max="220" required>
+            </div>
+
+            <div>
+                <label>Weight (kg)</label>
+                <input type="number" id="weight" min="30" max="200" step="0.1" required>
+            </div>
+
+            <div>
+                <label>Systolic Blood Pressure</label>
+                <input type="number" id="ap_hi" required>
+            </div>
+
+            <div>
+                <label>Diastolic Blood Pressure</label>
+                <input type="number" id="ap_lo" required>
+            </div>
+
+            <div>
+                <label>Cholesterol</label>
+                <select id="cholesterol" required>
+                    <option value="">Select Level</option>
+                    <option value="1">Normal (1)</option>
+                    <option value="2">Above Normal (2)</option>
+                    <option value="3">Well Above Normal (3)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Glucose</label>
+                <select id="gluc" required>
+                    <option value="">Select Level</option>
+                    <option value="1">Normal (1)</option>
+                    <option value="2">Above Normal (2)</option>
+                    <option value="3">Well Above Normal (3)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Smoking</label>
+                <select id="smoke" required>
+                    <option value="">Select</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Alcohol Consumption</label>
+                <select id="alco" required>
+                    <option value="">Select</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="full-width">
+                <label>Physical Activity</label>
+                <select id="active" required>
+                    <option value="">Select</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="full-width">
+                <button type="submit" id="predictBtn">
+                    Predict Heart Disease
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+    <div id="result"></div>
+
+    <a href="/dashboard" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <p class="note">
+        Disclaimer: This is an experimental machine learning prediction
+        for educational and research purposes. It is not a medical diagnosis
+        or a substitute for professional medical advice.
+    </p>
+
+</div>
+
+
+<script>
+
+const form = document.getElementById("predictionForm");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const user = JSON.parse(localStorage.getItem("heartUser"));
+
+    if (!user) {
+        window.location.href = "/";
+        return;
+    }
+
+    const data = {
+        age: Number(document.getElementById("age").value),
+        gender: Number(document.getElementById("gender").value),
+        height: Number(document.getElementById("height").value),
+        weight: Number(document.getElementById("weight").value),
+        ap_hi: Number(document.getElementById("ap_hi").value),
+        ap_lo: Number(document.getElementById("ap_lo").value),
+        cholesterol: Number(document.getElementById("cholesterol").value),
+        gluc: Number(document.getElementById("gluc").value),
+        smoke: Number(document.getElementById("smoke").value),
+        alco: Number(document.getElementById("alco").value),
+        active: Number(document.getElementById("active").value),
+        user_id: user.id
+    };
+
+    const resultBox = document.getElementById("result");
+    const button = document.getElementById("predictBtn");
+
+    if (data.ap_hi <= data.ap_lo) {
+        resultBox.style.display = "block";
+        resultBox.textContent =
+            "Please check blood pressure values. Systolic pressure should be greater than diastolic pressure.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Predicting...";
+
+    try {
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const output = await response.json();
+
+        resultBox.style.display = "block";
+
+        if (response.ok) {
+
+            resultBox.innerHTML = `
+                <h3>Prediction Result</h3>
+                <p><strong>Result:</strong> ${output.result}</p>
+                <p><strong>Model Score:</strong> ${output.probability}%</p>
+                <p><strong>History Saved:</strong> ${output.history_saved ? "Yes" : "No"}</p>
+                <p>${output.message}</p>
+            `;
+
+        } else {
+
+            resultBox.textContent = output.error || "Prediction failed.";
+
+        }
+
+    } catch (error) {
+
+        resultBox.style.display = "block";
+        resultBox.textContent =
+            "Server connection failed. Please try again.";
+
+    }
+
+    button.disabled = false;
+    button.textContent = "Predict Heart Disease";
+
+});
+
+</script>
+
+</body>
+</html>

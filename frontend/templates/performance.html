@@ -1,0 +1,335 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Performance</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            padding: 30px;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #173b65;
+        }
+
+        .btn {
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+        }
+
+        .model-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            line-height: 1.8;
+        }
+
+        .model-card h2 {
+            color: #1769aa;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .metric {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .metric h3 {
+            color: #667085;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .metric p {
+            color: #1769aa;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        /* Performance Graph */
+
+        .graph-card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .graph-card h2 {
+            color: #173b65;
+            margin-bottom: 25px;
+        }
+
+        .bar-item {
+            margin-bottom: 23px;
+        }
+
+        .bar-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .bar-background {
+            width: 100%;
+            height: 15px;
+            background: #e8edf5;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .accuracy {
+            width: 71.66%;
+            background: #2563eb;
+        }
+
+        .precision {
+            width: 68.32%;
+            background: #0891b2;
+        }
+
+        .recall {
+            width: 80.20%;
+            background: #059669;
+        }
+
+        .f1 {
+            width: 73.79%;
+            background: #7c3aed;
+        }
+
+        .roc {
+            width: 79.78%;
+            background: #d97706;
+        }
+
+        .note {
+            background: #fff8e7;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 15px;
+            }
+
+            .graph-card {
+                padding: 20px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>📊 Model Performance</h1>
+
+        <a href="/dashboard" class="btn">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- Model Information -->
+
+    <div class="model-card">
+
+        <h2>Heart Disease Prediction Model</h2>
+
+        <p><strong>Algorithm:</strong> Tuned Random Forest Classifier</p>
+
+        <p><strong>Dataset:</strong> Cardiovascular Disease Dataset</p>
+
+        <p><strong>Task:</strong> Binary Classification</p>
+
+    </div>
+
+
+    <!-- Performance Metrics -->
+
+    <div class="grid">
+
+        <div class="metric">
+            <h3>Accuracy</h3>
+            <p>71.66%</p>
+        </div>
+
+        <div class="metric">
+            <h3>Precision</h3>
+            <p>68.32%</p>
+        </div>
+
+        <div class="metric">
+            <h3>Recall</h3>
+            <p>80.20%</p>
+        </div>
+
+        <div class="metric">
+            <h3>F1-Score</h3>
+            <p>73.79%</p>
+        </div>
+
+        <div class="metric">
+            <h3>ROC-AUC</h3>
+            <p>79.78%</p>
+        </div>
+
+    </div>
+
+
+    <!-- Performance Graph -->
+
+    <div class="graph-card">
+
+        <h2>📈 Model Performance Graph</h2>
+
+        <div class="bar-item">
+
+            <div class="bar-info">
+                <span>Accuracy</span>
+                <span>71.66%</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar accuracy"></div>
+            </div>
+
+        </div>
+
+
+        <div class="bar-item">
+
+            <div class="bar-info">
+                <span>Precision</span>
+                <span>68.32%</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar precision"></div>
+            </div>
+
+        </div>
+
+
+        <div class="bar-item">
+
+            <div class="bar-info">
+                <span>Recall</span>
+                <span>80.20%</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar recall"></div>
+            </div>
+
+        </div>
+
+
+        <div class="bar-item">
+
+            <div class="bar-info">
+                <span>F1-Score</span>
+                <span>73.79%</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar f1"></div>
+            </div>
+
+        </div>
+
+
+        <div class="bar-item">
+
+            <div class="bar-info">
+                <span>ROC-AUC</span>
+                <span>79.78%</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar roc"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Disclaimer -->
+
+    <div class="note">
+
+        <strong>Important Note:</strong>
+
+        These metrics represent the model's performance on the
+        project's test dataset. They do not represent the accuracy
+        of diagnosis for an individual patient. This is an experimental
+        academic project and is not a clinically validated medical tool.
+
+    </div>
+
+</div>
+
+</body>
+</html>
+```

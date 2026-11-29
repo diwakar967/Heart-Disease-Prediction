@@ -1,0 +1,301 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            padding: 30px;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b65;
+            font-size: 28px;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .summary {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        th {
+            background: #edf4fb;
+            color: #173b65;
+        }
+
+        .message {
+            text-align: center;
+            padding: 25px;
+            color: #667085;
+        }
+
+        .result {
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>❤️ Prediction History</h1>
+
+        <a href="/dashboard" class="btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <p class="summary" id="total">
+            Loading history...
+        </p>
+    </div>
+
+    <div class="card">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Prediction Result</th>
+                        <th>Probability</th>
+                        <th>Date & Time (IST)</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable">
+
+                    <tr>
+                        <td colspan="4" class="message">
+                            Loading records...
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="disclaimer">
+            Disclaimer: These are experimental machine learning
+            predictions for educational purposes only. They are
+            not medical diagnoses.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// Convert SQLite UTC timestamp into Indian Standard Time
+function convertToIndianTime(dateString) {
+
+    if (!dateString) {
+        return "Date not available";
+    }
+
+    // SQLite CURRENT_TIMESTAMP format: YYYY-MM-DD HH:MM:SS
+    const utcDate = new Date(
+        dateString.replace(" ", "T") + "Z"
+    );
+
+    if (isNaN(utcDate.getTime())) {
+        return "Invalid date";
+    }
+
+    return utcDate.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    });
+}
+
+
+async function loadHistory() {
+
+    const user = JSON.parse(
+        localStorage.getItem("heartUser") || "null"
+    );
+
+    const table = document.getElementById("historyTable");
+    const total = document.getElementById("total");
+
+    if (!user || !user.id) {
+
+        total.innerText = "Please login first.";
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="4" class="message">
+                    User information not found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/history/${encodeURIComponent(user.id)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load history");
+        }
+
+        total.innerText =
+            "Total Predictions: " + data.total_predictions;
+
+        if (!data.history || data.history.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4" class="message">
+                        No prediction history found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        table.innerHTML = "";
+
+        data.history.forEach(record => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                record.id,
+                record.result,
+                Number(record.probability).toFixed(2) + "%",
+                convertToIndianTime(record.created_at)
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value ?? "";
+
+                if (index === 1) {
+                    cell.className = "result";
+                }
+
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        total.innerText = "Unable to load history.";
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="4" class="message">
+                    ${error.message}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
+```
