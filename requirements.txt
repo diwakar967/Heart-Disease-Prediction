@@ -4,6 +4,6 @@ Flask-Login
 Werkzeug
 pandas
 numpy
-scikit-learn
+scikit-learn==1.7.2
 joblib
 gunicorn
